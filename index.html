@@ -3,17 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Школа Кликер 4.0</title>
+<title>Школа Кликер 5.1 Online</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
   <div class="head">
     <div class="badges">
-      <div class="badge" id="lvl">1 / 50</div>
+      <div class="badge" id="lvl">1 / 100</div>
       <div class="badge" id="prBadge" style="background:#8b5cf6">Престиж: 0</div>
       <div class="badge plat" id="platBadge">💎 ПЛАТИНА</div>
       <div class="badge add" id="addBadge">Кликер-Чайник</div>
+      <div class="badge" id="luckBadge" style="background:#eab308;color:#000;display:none">👑 Повелитель Удачи (×50)</div>
     </div>
     <div class="rbw" id="gtaStatus">Welcome to America...</div>
     <div class="title" id="sname">...</div>
@@ -21,30 +22,30 @@
     <div class="sub" id="st">+1 | 0/c</div>
     <div class="pwrap"><div class="pbar" id="pb"></div></div>
   </div>
-
   <div class="off" id="offBox" onclick="this.style.display='none'"></div>
   <div class="ev" id="evBox"></div>
   <button class="reb" id="rebBtn" onclick="doRebirth()">⭐ ПЕРЕРОЖДЕНИЕ (Клик ×1.5 | Фарм ×1.25)</button>
-
   <div class="adm" id="adm">
-    <div class="adm-t">👑 ПАНЕЛЬ АДМИНА</div>
+    <div class="adm-t">👑 ПАНЕЛЬ АДМИНА 5.0</div>
     <div class="adm-row">
-      <button class="abtn" id="acBtn" onclick="togAC()">Автокликер: ВЫКЛ</button>
+      <button class="abtn" id="acBtn" onclick="togAC()">Автоклик: ВЫКЛ</button>
       <button class="abtn" onclick="add100B()">+100B очков</button>
-      <button class="abtn" onclick="maxLvl()">Макс. уровень</button>
+      <button class="abtn" onclick="maxLvl()">100 Уровень</button>
     </div>
     <div class="adm-row" style="justify-content:space-between">
       <input class="ainp" type="number" placeholder="Клик (число)" onchange="d.c=+this.value||1;sv();ui()">
       <input class="ainp" type="number" placeholder="В сек (число)" onchange="d.a=+this.value||0;sv();ui()">
+      <input class="ainp" type="number" placeholder="Множитель ×" onchange="d.admMult=+this.value||1;sv();ui()">
+      <input class="ainp" type="number" placeholder="Престиж (число)" onchange="d.pr=Math.max(0,+this.value||0);sv();ui()">
+      <input class="ainp" style="width:100%" type="number" placeholder="Автокликов в сек (по умолч. 20)" onchange="setAcRate(+this.value||20)">
     </div>
   </div>
-
   <div class="tabs">
     <button class="tbtn act" id="tMain" onclick="tab('main')">🏫 Школа</button>
     <button class="tbtn" id="tShop" onclick="tab('shop')">🛒 Магазин</button>
-    <button class="tbtn" id="tCas" onclick="tab('cas')">🎰 Казино</button>
+    <button class="tbtn" id="tWheel" onclick="tab('wheel')">🎡 Колесо</button>
+    <button class="tbtn" id="tTop" onclick="tab('top')">🏆 Топ</button>
   </div>
-
   <div id="pMain" class="panel">
     <div class="tap" id="area">
       <div class="emo" id="emo">🏚️</div>
@@ -55,30 +56,42 @@
       <button class="sbtn" onclick="challenge()">⚔️ Бросить вызов</button>
     </div>
   </div>
-
   <div id="pShop" class="panel" style="display:none">
-    <div class="pot" onclick="buyPotion()">
-      <div><div class="iname">🧪 Зелье Гения (×5 на 30 сек)</div><div class="idesc">Цена: 25% от текущего баланса</div></div>
-      <div class="buy" style="background:#9333ea" id="potCost">0</div>
+    <div class="pot" onclick="buyPot(5,30,0.2)">
+      <div><div class="iname">🧪 Зелье Гения (×5 на 30с)</div><div class="idesc">Цена: 20% баланса</div></div>
+      <div class="buy" style="background:#9333ea" id="pot1">0</div>
+    </div>
+    <div class="pot" onclick="buyPot(25,20,0.45)">
+      <div><div class="iname">⚗️ Эликсир Олигарха (×25 на 20с)</div><div class="idesc">Цена: 45% баланса</div></div>
+      <div class="buy" style="background:#c026d3" id="pot2">0</div>
+    </div>
+    <div class="pot" onclick="buyPot(100,15,0.75)">
+      <div><div class="iname">🔥 Сыворотка Бога (×100 на 15с)</div><div class="idesc">Цена: 75% баланса</div></div>
+      <div class="buy" style="background:#e11d48" id="pot3">0</div>
     </div>
     <div class="shop" id="shop"></div>
   </div>
-
-  <div id="pCas" class="panel" style="display:none">
+  <div id="pWheel" class="panel" style="display:none">
     <div class="cas-box">
-      <div class="title">🎰 Школьное Казино</div>
-      <div class="idesc" style="margin-bottom:10px">Шанс 45% удвоить ставку (×2) или потерять всё!</div>
-      <div class="adm-row">
-        <button class="abtn" style="background:#0284c7" onclick="bet(0.1)">10%</button>
-        <button class="abtn" style="background:#0284c7" onclick="bet(0.5)">50%</button>
-        <button class="abtn" style="background:#dc2626" onclick="bet(1)">ВА-БАНК</button>
-      </div>
-      <div id="casRes" style="margin-top:10px;font-weight:800;font-size:.9rem"></div>
+      <div class="title">🎡 Колесо Фортуны</div>
+      <div class="idesc" style="margin-bottom:10px">65%: +50 кликов/с | 30%: ×10 очков | 4%: ×10 ивенты | 0.9%: Титул ×50 | 0.1%: Админка</div>
+      <button class="abtn" style="background:#16a34a;width:100%;padding:12px;font-size:.9rem" onclick="spinWheel()">КРУТИТЬ КОЛЕСО (10% баланса)</button>
+      <div id="wheelRes" style="margin-top:10px;font-weight:800;font-size:.88rem;color:#fde047"></div>
     </div>
   </div>
-
+  <div id="pTop" class="panel" style="display:none">
+    <div class="cas-box" style="text-align:left">
+      <div class="title" style="text-align:center">🏆 Живой Топ-15 игроков</div>
+      <div id="lbList" style="font-size:.8rem;display:flex;flex-direction:column;gap:5px;margin-top:8px"></div>
+    </div>
+    <div class="cas-box" style="text-align:left">
+      <div class="title" style="text-align:center">🎖️ Ачивки</div>
+      <div id="achList" style="font-size:.78rem;display:flex;flex-direction:column;gap:5px;margin-top:8px"></div>
+    </div>
+  </div>
   <button class="rst" onclick="rst()">Сбросить всё</button>
 </div>
+<script src="https://jsdelivr.net"></script>
 <script src="game.js"></script>
 </body>
 </html>
